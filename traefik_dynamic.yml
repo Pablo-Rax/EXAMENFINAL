@@ -1,15 +1,21 @@
-http:
+﻿http:
   routers:
     auth-router:
-      rule: "PathPrefix(`/auth`)"  
+      rule: "PathPrefix(`/auth`)"
       service: auth
+      priority: 20
     rest-router:
-      rule: "PathPrefix(`/rest`)" 
+      rule: "PathPrefix(`/rest`)"
       service: rest
-
+      priority: 20
     graphql-router:
-      rule: "PathPrefix(`/graphql`)" 
+      rule: "PathPrefix(`/graphql`)"
       service: graphql
+      priority: 20
+    frontend-router:
+      rule: "PathPrefix(`/`)"
+      service: frontend
+      priority: 1
 
   services:
     auth:
@@ -24,3 +30,7 @@ http:
       loadBalancer:
         servers:
           - url: "http://graphql-service:8000"
+    frontend:
+      loadBalancer:
+        servers:
+          - url: "http://frontend:80"

@@ -12,8 +12,8 @@ def usuario_valido():
     }
 
 @pytest.fixture
-def producto_ejemplo():
+def libro_ejemplo():
     return {
-        "idProducto": 1,
-        "nuevoCosto": 14.70
+        "id_libro": 1,
+        "ano_publicacion": 2024
     }

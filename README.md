@@ -1,49 +1,49 @@
-# 🕯️ Sistema Integrado de Gestión de Inventarios y Auditoría - Cerería El Shaddai
+﻿# 📚 Catálogo de Libros - Plataforma de Servicios Distribuidos
 
-## 📝 1. Descripción del Proyecto
-Este sistema es una solución tecnológica empresarial distribuida, diseñada específicamente para automatizar el control de inventarios, el catálogo maestro de productos y la auditoría financiera de la **Cerería El Shaddai**. 
+## ðŸ“ 1. DescripciÃ³n del Proyecto
+Esta plataforma es una soluciÃ³n distribuida para gestionar un catÃ¡logo de libros en un entorno de microservicios.
 
-La plataforma resuelve problemas críticos de sincronización entre múltiples sucursales mediante el uso de transacciones electrónicas seguras. Al estar diseñada bajo una arquitectura de microservicios, garantiza que procesos pesados como la analítica gerencial o el historial de movimientos de inventario (**Kardex**) no congelen ni afecten las operaciones rutinarias de venta o mantenimiento del catálogo.
+El sistema estÃ¡ diseÃ±ado para separar responsabilidades entre servicios web, permitiendo consultas REST para operaciones CRUD de libros y consultas/mutaciones flexibles a travÃ©s de GraphQL.
 
 ---
 
-## 🏗️ 2. Arquitectura General del Sistema
+## ðŸ—ï¸ 2. Arquitectura General del Sistema
 
-El ecosistema está construido bajo el patrón de **Sistemas Distribuidos Modulares**, aislando las responsabilidades del negocio en contenedores independientes que se ejecutan sobre una red interna virtualizada. 
+El ecosistema estÃ¡ construido bajo el patrÃ³n de **Sistemas Distribuidos Modulares**, aislando las responsabilidades del negocio en contenedores independientes que se ejecutan sobre una red interna virtualizada. 
 
 [ CLIENTE WEB (Front-end SPA) ] 
-                 │
-                 ▼ (Puerto 80: Tráfico HTTP)
+                 â”‚
+                 â–¼ (Puerto 80: TrÃ¡fico HTTP)
      [ API GATEWAY (Traefik) ]
-                 │
-  ┌──────────────┼──────────────┐
-  │ (Path /auth) │ (Path /rest) │ (Path /graphql)
-┌───────────┐  ┌───────────┐  ┌───────────┐
-│   Auth    │  │ Catálogo  │  │ Analítica │
-│  Service  │  │ REST API  │  │  GraphQL  │
-└─────┬─────┘  └─────┬─────┘  └─────┬─────┘
-│              │              │
-└──────────────┼──────────────┘
-▼
+                 â”‚
+  â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¼â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
+  â”‚ (Path /auth) â”‚ (Path /rest) â”‚ (Path /graphql)
+â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”  â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”  â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
+â”‚   Auth    â”‚  â”‚ CatÃ¡logo  â”‚  â”‚ AnalÃ­tica â”‚
+â”‚  Service  â”‚  â”‚ REST API  â”‚  â”‚  GraphQL  â”‚
+â””â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”˜  â””â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”˜  â””â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”˜
+â”‚              â”‚              â”‚
+â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¼â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
+â–¼
 [ REPOSITORIO DE DATOS ]
 (MySQL 8.0)
 
 ### Componentes de la Infraestructura
-* **Capa de Presentación (Frontend):** Interfaz de usuario construida como una **SPA (Single Page Application)** utilizando HTML5 estructurado, CSS3 con esteroides estéticos de **Bootstrap 5**, y un motor dinámico en **JavaScript Asíncrono** nativo (`async/await` y API Fetch) que actualiza la pantalla en tiempo real sin recargar el navegador.
-* **API Gateway (Traefik):** Actúa como el único punto de contacto público del sistema. Administra el enrutamiento inteligente analizando los prefijos de las URLs entrantes para dirigir el tráfico de manera segura a la red interna de Docker (`cereria-network`).
-* **Microservicio de Autenticación (`auth-service`):** Desarrollado en FastAPI. Valida las credenciales de los empleados y emite pasaportes de seguridad criptográficos basados en el estándar **JWT (JSON Web Tokens)** con algoritmo `HS256`.
-* **Microservicio de Catálogo (`rest-service`):** Desarrollado en FastAPI. Encargado de las operaciones puras de mantenimiento físico de productos (CRUD) utilizando un diseño de arquitectura RESTful tradicional.
-* **Microservicio de Negocio y Analítica (`graphql-service`):** Desarrollado en FastAPI utilizando la librería **Strawberry**. Expone un único endpoint flexible para resolver consultas financieras masivas y ejecutar operaciones transaccionales complejas.
-* **Capa de Persistencia (MySQL 8.0):** Base de datos relacional centralizada. No solo guarda datos, sino que procesa lógica pesada interna a través de **Vistas** de agregación y **Procedimientos Almacenados** para asegurar la integridad total del Kardex.
+* **Capa de PresentaciÃ³n (Frontend):** Interfaz de usuario construida como una **SPA (Single Page Application)** utilizando HTML5 estructurado, CSS3 con esteroides estÃ©ticos de **Bootstrap 5**, y un motor dinÃ¡mico en **JavaScript AsÃ­ncrono** nativo (`async/await` y API Fetch) que actualiza la pantalla en tiempo real sin recargar el navegador.
+* **API Gateway (Traefik):** ActÃºa como el Ãºnico punto de contacto pÃºblico del sistema. Administra el enrutamiento inteligente analizando los prefijos de las URLs entrantes para dirigir el trÃ¡fico de manera segura a la red interna de Docker (`cereria-network`).
+* **Microservicio de AutenticaciÃ³n (`auth-service`):** Desarrollado en FastAPI. Valida las credenciales de los empleados y emite pasaportes de seguridad criptogrÃ¡ficos basados en el estÃ¡ndar **JWT (JSON Web Tokens)** con algoritmo `HS256`.
+* **Microservicio de CatÃ¡logo (`rest-service`):** Desarrollado en FastAPI. Encargado de las operaciones CRUD del catÃ¡logo de libros utilizando un diseÃ±o RESTful tradicional.
+* **Microservicio GraphQL (`graphql-service`):** Desarrollado en FastAPI con **Strawberry**. Permite consultas y mutaciones flexibles para buscar libros, crear registros y actualizar el año de publicación desde un solo endpoint.
+* **Capa de Persistencia (MySQL 8.0):** Base de datos relacional centralizada para almacenar informaciÃ³n del catÃ¡logo de libros.
 
 ---
 
-## 🚀 3. Instrucciones para Ejecutar con Docker
+## ðŸš€ 3. Instrucciones para Ejecutar con Docker
 
-Sigue estos pasos lógicos para compilar, configurar y levantar toda la infraestructura del sistema en cualquier entorno local en cuestión de segundos:
+Sigue estos pasos lÃ³gicos para compilar, configurar y levantar toda la infraestructura del sistema en cualquier entorno local en cuestiÃ³n de segundos:
 
 ### Paso 1: Clonar y posicionarse en el proyecto
-Abre tu terminal favorita, clona el repositorio o ingresa directamente a la carpeta raíz del proyecto:
+Abre tu terminal favorita, clona el repositorio o ingresa directamente a la carpeta raÃ­z del proyecto:
 ```bash
 cd "Ruta/De/Tu/Proyecto/Proyecto Final"
 docker-compose up -d --build
@@ -58,74 +58,55 @@ Gestor de Base de Datos (phpMyAdmin): http://localhost:8085
 
 Entorno de Pruebas GraphQL (Strawberry Playground): http://localhost/graphql
 
-📦 4. Endpoints del Microservicio REST (Catálogo)
-GET	/rest/api/v1/rest/productos
-POST	/rest/api/v1/rest/productos
-PUT	/rest/api/v1/rest/productos/{id}
-DELETE	/rest/api/v1/rest/productos/{id}
+ðŸ“¦ 4. Endpoints del Microservicio REST (CatÃ¡logo de Libros)
+GET	/rest/api/v1/rest/libros
+POST	/rest/api/v1/rest/libros
+PUT	/rest/api/v1/rest/libros/{id}
+DELETE	/rest/api/v1/rest/libros/{id}
 
 5. Queries y Mutations del Microservicio GraphQL (Strawberry)
-Diseñado para romper con el esquema rígido de REST, este microservicio procesa consultas personalizadas de auditoría y operaciones complejas del Kardex en un solo endpoint (/graphql).
+Este microservicio expone operaciones de catÃ¡logo de libros desde un Ãºnico endpoint (/graphql).
 
-🔍 Queries (Consultas de Lectura de Datos)
-A. verExistencias
+ðŸ” Queries (Consultas de Lectura de Datos)
+A. ver_libros
 query {
-    verExistencias {
-        IDStock
-        IDSucursal
-        IDProducto
-        stockActual
+    ver_libros {
+        ID_libro
+        titulo
+        autor
+        ano_publicacion
     }
 }
-B. alertasStockBajo
+B. buscar_libros_por_autor
 query {
-    alertasStockBajo {
-        nombre_sucursal
-        nombre_producto
-        categoria
-        stock_actual
+    buscar_libros_por_autor(autor: "Gabriel") {
+        ID_libro
+        titulo
+        autor
+        ano_publicacion
     }
 }
-C. valorInventarioPorSucursal
-query {
-    valorInventarioPorSucursal {
-        nombre_sucursal
-        total_unidades
-        valor_monetario_total
-    }
-}
-A. crearProducto
+
+ðŸ”§ Mutations (Operaciones de Escritura)
+A. crear_libro
 mutation {
-    crear_producto(nombre: "Vela Mágica Vainilla", categoria: "Aromáticas", costo: 18.50) {
+    crear_libro(titulo: "Cien Años de Soledad", autor: "Gabriel García Márquez", ano_publicacion: 1967) {
         success
         message
     }
 }
-B. actualizarCostoProducto
+B. actualizar_ano_publicacion_libro
 mutation {
-    actualizarCostoProducto(idProducto: 1, nuevoCosto: 14.70) {
+    actualizar_ano_publicacion_libro(id_libro: 1, ano_publicacion: 2024) {
         success
         message
     }
 }
-C. registrarMovimientoKardex
-mutation {
-    registrarMovimientoKardex(
-        idProducto: 1,
-        idSucursal: 1,
-        idUsuario: 2,
-        tipoMovimiento: "ENTRADA",
-        cantidad: 10
-    ) {
-        success
-        message
-    }
-}
-👥 6. Usuarios y Credenciales de Prueba
+ðŸ‘¥ 6. Usuarios y Credenciales de Prueba
 Para interactuar de forma inmediata con las capas protegidas del sistema (escribir en REST o mutar en GraphQL), se ha inyectado un set de datos inicial (Seeding) en el contenedor de MySQL con el siguiente usuario operativo:
 
 Nombre de Usuario (Login): carlos_encargado1
 
-Contraseña Base: 123456
+ContraseÃ±a Base: 123456
 
-Rol del Sistema: Encargado de Inventario / Auditor de Sucursal
+Rol del Sistema: Gestor de CatÃ¡logo de Libros / Usuario de Servicios API

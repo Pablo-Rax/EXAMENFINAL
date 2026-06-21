@@ -1,162 +1,77 @@
-from fastapi import APIRouter
 from strawberry.fastapi import GraphQLRouter
 import strawberry
 from typing import List
 from sqlalchemy import text
 from app.database.connection import get_db
 
-# =====================================================================
-# 🟣 1. ESQUEMAS DE DATOS / TIPOS GRAPHQL
-# =====================================================================
+@strawberry.type
+class LibroGraphQLType:
+    ID_libro: int
+    titulo: str
+    autor: str
+    ano_publicacion: int
 
 @strawberry.type
-class StockGraphQLType:
-    IDStock: int
-    IDSucursal: int
-    IDProducto: int
-    stockActual: int
-
-@strawberry.type
-class AlertaStockBajoType:
-    nombre_sucursal: str
-    nombre_producto: str
-    categoria: str
-    stock_actual: int
-
-@strawberry.type
-class ValorInventarioType:
-    nombre_sucursal: str
-    total_unidades: int
-    valor_monetario_total: float
-
-@strawberry.type
-class MovimientoResponse:
+class MutationResponse:
     success: bool
     message: str
 
-@strawberry.type
-class CostoResponse:
-    success: bool
-    message: str
-
-
-# =====================================================================
-# 🔍 2. CAPA DE QUERIES (CONSULTAS DE LECTURA)
-# =====================================================================
 
 @strawberry.type
 class Query:
-    
-    # --- Vista Bruta de Existencias ---
+
     @strawberry.field
-    def verExistencias(self) -> List[StockGraphQLType]:
+    def ver_libros(self) -> List[LibroGraphQLType]:
         db = next(get_db())
-        sql = text("""
-            SELECT ID_stock AS IDStock, ID_sucursal AS IDSucursal, 
-                   ID_producto AS IDProducto, stock_actual AS stockActual 
-            FROM stock_actual
-        """)
+        sql = text("SELECT ID_libro, titulo, autor, ano_publicacion FROM libros")
         result = db.execute(sql).fetchall()
-        return [StockGraphQLType(**row._mapping) for row in result]
+        return [LibroGraphQLType(**row._mapping) for row in result]
 
-    # --- Vista de Alertas (Stock Bajo) ---
     @strawberry.field
-    def alertasStockBajo(self) -> List[AlertaStockBajoType]:
+    def buscar_libros_por_autor(self, autor: str) -> List[LibroGraphQLType]:
         db = next(get_db())
-        sql = text("""
-            SELECT nombre_sucursal, nombre_producto, categoria, stock_actual 
-            FROM vista_alertas_stock_bajo
-        """)
-        result = db.execute(sql).fetchall()
-        return [AlertaStockBajoType(**row._mapping) for row in result]
+        sql = text("SELECT ID_libro, titulo, autor, ano_publicacion FROM libros WHERE autor LIKE :autor")
+        result = db.execute(sql, {"autor": f"%{autor}%"}).fetchall()
+        return [LibroGraphQLType(**row._mapping) for row in result]
 
-    # --- Agregación Financiera por Sucursal ---
-    @strawberry.field
-    def valorInventarioPorSucursal(self) -> List[ValorInventarioType]:
-        db = next(get_db())
-        sql = text("""
-            SELECT s.nombre_sucursal, 
-                   SUM(sa.stock_actual) AS total_unidades, 
-                   SUM(sa.stock_actual * p.costo_unitario) AS valor_monetario_total
-            FROM stock_actual sa 
-            JOIN sucursales s ON sa.ID_sucursal = s.ID_sucursal 
-            JOIN productos p ON sa.ID_producto = p.ID_producto
-            GROUP BY s.ID_sucursal
-        """)
-        result = db.execute(sql).fetchall()
-        return [ValorInventarioType(**row._mapping) for row in result]
-
-
-# =====================================================================
-# ⚙️ 3. CAPA DE MUTATIONS (OPERACIONES DE ESCRITURA)
-# =====================================================================
 
 @strawberry.type
 class Mutation:
-    
-    # --- Registrar Producto vía GraphQL ---
+
     @strawberry.mutation
-    def crear_producto(self, nombre: str, categoria: str, costo: float) -> CostoResponse:
+    def crear_libro(self, titulo: str, autor: str, ano_publicacion: int) -> MutationResponse:
+        if ano_publicacion < 0:
+            return MutationResponse(success=False, message="El año de publicación no puede ser negativo")
+
         db = next(get_db())
         try:
-            sql = text("INSERT INTO productos (nombre_producto, categoria, costo_unitario) VALUES (:n, :c, :cu)")
-            db.execute(sql, {"n": nombre, "c": categoria, "cu": costo})
+            sql = text("INSERT INTO libros (titulo, autor, ano_publicacion) VALUES (:t, :a, :y)")
+            db.execute(sql, {"t": titulo, "a": autor, "y": ano_publicacion})
             db.commit()
-            return CostoResponse(success=True, message="Producto registrado con éxito vía GraphQL")
+            return MutationResponse(success=True, message="Libro registrado con éxito vía GraphQL")
         except Exception as e:
             db.rollback()
-            return CostoResponse(success=False, message=f"Error en inserción GraphQL: {str(e)}")
+            return MutationResponse(success=False, message=f"Error al registrar el libro: {str(e)}")
 
-    # --- Modificar Costo Base ---
     @strawberry.mutation
-    def actualizarCostoProducto(self, id_producto: int, nuevo_costo: float) -> CostoResponse:
-        if nuevo_costo < 0:
-            return CostoResponse(success=False, message="El costo no puede ser menor a 0")
-        
+    def actualizar_ano_publicacion_libro(self, id_libro: int, ano_publicacion: int) -> MutationResponse:
+        if ano_publicacion < 0:
+            return MutationResponse(success=False, message="El año de publicación no puede ser menor a 0")
+
         db = next(get_db())
         try:
-            verificar = db.execute(text("SELECT ID_producto FROM productos WHERE ID_producto = :id"), {"id": id_producto}).fetchone()
+            verificar = db.execute(text("SELECT ID_libro FROM libros WHERE ID_libro = :id"), {"id": id_libro}).fetchone()
             if not verificar:
-                return CostoResponse(success=False, message=f"El producto con ID {id_producto} no existe")
-            
-            sql = text("UPDATE productos SET costo_unitario = :costo WHERE ID_producto = :id")
-            db.execute(sql, {"costo": nuevo_costo, "id": id_producto})
+                return MutationResponse(success=False, message=f"El libro con ID {id_libro} no existe")
+
+            sql = text("UPDATE libros SET ano_publicacion = :y WHERE ID_libro = :id")
+            db.execute(sql, {"y": ano_publicacion, "id": id_libro})
             db.commit()
-            return CostoResponse(success=True, message=f"Costo del producto {id_producto} actualizado exitosamente a Q{nuevo_costo:.2f}")
+            return MutationResponse(success=True, message=f"Año de publicación del libro {id_libro} actualizado exitosamente a {ano_publicacion}")
         except Exception as e:
             db.rollback()
-            return CostoResponse(success=False, message=f"Error al actualizar costo en MySQL: {str(e)}")
-
-    # --- Ejecutar Kardex (Llamada Segura al Stored Procedure) ---
-    @strawberry.mutation
-    def registrarMovimientoKardex(self, id_producto: int, id_sucursal: int, id_usuario: int, tipo_movimiento: str, cantidad: int) -> MovimientoResponse:
-        if tipo_movimiento not in ["ENTRADA", "SALIDA"]:
-            return MovimientoResponse(success=False, message="El tipo de movimiento debe ser ENTRADA o SALIDA")
-        
-        db = next(get_db())
-        try:
-            # Sintaxis limpia con ":parámetro" para evitar errores de interpretación de SQLAlchemy
-            sql = text("""
-                CALL sp_registrar_movimiento_kardex(:p_prod, :p_suc, :p_user, :p_tipo, :p_cant)
-            """)
-            
-            db.execute(sql, {
-                "p_prod": id_producto, 
-                "p_suc": id_sucursal, 
-                "p_user": id_usuario, 
-                "p_tipo": tipo_movimiento, 
-                "p_cant": cantidad
-            })
-            db.commit()
-            return MovimientoResponse(success=True, message=f"Movimiento de {tipo_movimiento} procesado con éxito")
-            
-        except Exception as e:
-            db.rollback()
-            return MovimientoResponse(success=False, message=f"Error interno en base de datos: {str(e)}")
+            return MutationResponse(success=False, message=f"Error al actualizar el año de publicación: {str(e)}")
 
 
-# =====================================================================
-# 🚀 4. CONFIGURACIÓN E INICIALIZACIÓN DEL ROUTER
-# =====================================================================
-schema = strawberry.Schema(query=Query, mutation=Mutation)
+schema = strawberry.Schema(query=Query, mutation=Mutation, auto_camel_case=False)
 router = GraphQLRouter(schema)

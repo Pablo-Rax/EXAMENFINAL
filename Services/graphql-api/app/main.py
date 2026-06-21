@@ -1,20 +1,36 @@
 from fastapi import FastAPI
 from app.routers import graphql_router
 from fastapi.middleware.cors import CORSMiddleware
+from app.database.connection import engine, Base
+from sqlalchemy import text
+import app.models.libro
 
 app = FastAPI(
     title="API de GraphQL",
-    root_path="graphql",  
-    docs_url="/docs",          
+    docs_url="/docs",
     openapi_url="/openapi.json"
 )
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"], 
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+@app.on_event("startup")
+def startup_event():
+    Base.metadata.create_all(bind=engine)
+    with engine.begin() as conn:
+        result = conn.execute(text(
+            "SELECT COUNT(*) as count FROM information_schema.COLUMNS "
+            "WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'libros' "
+            "AND COLUMN_NAME = 'ano_publicacion'"
+        ))
+        if result.scalar_one() == 0:
+            conn.execute(text(
+                "ALTER TABLE libros ADD COLUMN ano_publicacion INT NOT NULL DEFAULT 0"
+            ))
 
 app.include_router(graphql_router.router, prefix="/graphql")
 

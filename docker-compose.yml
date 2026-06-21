@@ -4,17 +4,17 @@ services:
 
   db:
     image: mysql:8.0
-    container_name: cereria-mysql
+    container_name: libros-mysql
     restart: always
     environment:
       MYSQL_ROOT_PASSWORD: "123456"
-      MYSQL_DATABASE: "cereria_db"
+      MYSQL_DATABASE: "libros_db"
     ports:
       - "3308:3306" 
     volumes:
       - mysql_data:/var/lib/mysql
     networks:
-      - cereria-network
+      - libros-network
 
 
   # 2. MICROSERVICIO DE AUTENTICACIÓN 
@@ -22,15 +22,15 @@ services:
   auth-service:
     build:
       context: ./Services/auth-api
-    container_name: cereria-auth-service
+    container_name: libros-auth-service
     restart: always
     environment:
       - MYSQL_HOST=db
       - MYSQL_USER=root
       - MYSQL_PASSWORD=123456
-      - MYSQL_DB=cereria_db
+      - MYSQL_DB=libros_db
     networks:
-      - cereria-network
+      - libros-network
     depends_on:
       - db
 
@@ -39,15 +39,15 @@ services:
   rest-service:
     build:
       context: ./Services/rest-api
-    container_name: cereria-rest-service
+    container_name: libros-rest-service
     restart: always
     environment:
       - MYSQL_HOST=db
       - MYSQL_USER=root
       - MYSQL_PASSWORD=123456
-      - MYSQL_DB=cereria_db
+      - MYSQL_DB=libros_db
     networks:
-      - cereria-network
+      - libros-network
     depends_on:
       - db
 
@@ -57,15 +57,15 @@ services:
   graphql-service:
     build:
       context: ./Services/graphql-api
-    container_name: cereria-graphql-service
+    container_name: libros-graphql-service
     restart: always
     environment:
       - MYSQL_HOST=db
       - MYSQL_USER=root
       - MYSQL_PASSWORD=123456
-      - MYSQL_DB=cereria_db
+      - MYSQL_DB=libros_db
     networks:
-      - cereria-network
+      - libros-network
     depends_on:
       - db
 
@@ -73,7 +73,7 @@ services:
 
   api-gateway:
     image: traefik:v2.10
-    container_name: cereria-traefik-gateway
+    container_name: libros-traefik-gateway
     restart: always
     command:
       - "--api.insecure=true"
@@ -86,18 +86,28 @@ services:
     volumes:
       - ./traefik_dynamic.yml:/etc/traefik/traefik_dynamic.yml:ro
     networks:
-      - cereria-network
+      - libros-network
     depends_on:
       - auth-service
       - rest-service
       - graphql-service
 
 
+  # 5. FRONTEND ESTÁTICO
+
+  frontend:
+    build:
+      context: ./Frontend
+    container_name: libros-frontend
+    restart: always
+    networks:
+      - libros-network
+
   # 6. ADMINISTRADOR DE BASE DE DATOS
 
   phpmyadmin:
     image: phpmyadmin/phpmyadmin:latest
-    container_name: cereria-phpmyadmin
+    container_name: libros-phpmyadmin
     restart: always
     environment:
       PMA_HOST: db                
@@ -108,7 +118,7 @@ services:
     ports:
       - "8085:80"
     networks:
-      - cereria-network
+      - libros-network
     depends_on:
       - db
 
@@ -118,5 +128,5 @@ volumes:
   mysql_data:
 
 networks:
-  cereria-network:
+  libros-network:
     driver: bridge
